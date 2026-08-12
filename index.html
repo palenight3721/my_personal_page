@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>白夜归和 · 个人名片</title>
+<title>白夜 · 个人名片</title>
 <style>
   /* ==================== 主题变量 ==================== */
   :root {
@@ -102,19 +102,26 @@
     gap: 14px;
   }
   .avatar {
-    width: 48px; height: 48px;
-    background: var(--mario-red);
-    border: 3px solid #000;
+    background: transparent;
+    border: none;
     display: grid; place-items: center;
-    color: #fff; font-weight: 800;
-    font-size: 20px;
-    box-shadow: 3px 3px 0 #000;
-    image-rendering: pixelated;
+    color: #fff;
+    font-weight: 800;
+    font-size: clamp(18px, 3vw, 24px);
+    letter-spacing: 2px;
+    box-shadow: none;
+    white-space: nowrap;
+    text-shadow:
+      1px 0 0 var(--frame-red),
+      -1px 0 0 var(--frame-red),
+      0 1px 0 var(--frame-red),
+      0 -1px 0 var(--frame-red),
+      2px 2px 0 #000;
   }
   .brand h1 {
-    font-size: clamp(22px, 4.5vw, 32px);
+    font-size: clamp(44px, 9vw, 72px);
     font-weight: 800;
-    letter-spacing: 2px;
+    letter-spacing: 4px;
     color: #fff;
     /* 像素硬阴影：白底红影黑影三层 */
     text-shadow:
@@ -293,18 +300,35 @@
     100% { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
   }
 
-  /* 金币本体（像素感） */
+  /* 金币本体（马里奥像素风金币图样，无文字） */
   .coin-disc {
+    position: relative;
     width: 54px; height: 54px;
     background: var(--gold);
     border: 3px solid #000;
     box-shadow: inset 0 0 0 3px #fff6c0, 0 4px 0 var(--gold-dark);
-    display: grid; place-items: center;
-    font-size: 22px;
-    font-weight: 800;
-    color: var(--gold-dark);
-    text-shadow: 1px 1px 0 #fff6c0;
+    border-radius: 50%;
     image-rendering: pixelated;
+  }
+  /* 金币中心像素纹饰：深色菱形 + 内嵌高光 */
+  .coin-disc::before {
+    content: "";
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 16px; height: 16px;
+    background: var(--gold-dark);
+    border: 2px solid #000;
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+  .coin-disc::after {
+    content: "";
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 5px; height: 5px;
+    background: #fff6c0;
+    transform: translate(-50%, -50%) rotate(45deg);
+    margin-top: -3px;
+    margin-left: -3px;
   }
   .coin-label {
     font-size: 11px;
@@ -545,19 +569,242 @@
     color: var(--ground);
   }
 
+  /* ==================== 研究方向模块（烟囱+煤炭精灵） ==================== */
+  .research-module {
+    margin-top: 36px;
+    padding: clamp(16px, 4vw, 24px);
+    border-radius: 0;
+  }
+  .research-module h2 {
+    font-size: 13px;
+    letter-spacing: 3px;
+    color: var(--frame-red);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    font-weight: 800;
+  }
+  .research-module h2::before {
+    content: "※ ";
+    color: var(--accent-dark);
+  }
+  .research-module .hint {
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-bottom: 18px;
+    letter-spacing: 1px;
+  }
+
+  /* 复用 .stage 天空场景 */
+  .stage-research { padding-bottom: 0; }
+
+  /* 烟囱行：三座从左到右高度递减 */
+  .chimneys-row {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: clamp(28px, 7vw, 80px);
+    padding: 30px 12px 0;
+    min-height: 300px;
+  }
+  /* 包裹烟囱与精灵，提供定位上下文 */
+  .chimney-wrap {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    width: 96px;
+    justify-content: center;
+  }
+  .chimney {
+    width: 64px;
+    position: relative;
+    z-index: 3;
+    background: #8b4513;
+    border: 4px solid #000;
+    box-shadow: inset 0 0 0 3px #c87f3e, 0 5px 0 #5a2d0c;
+    image-rendering: pixelated;
+  }
+  /* 烟囱顶部口（深色凹陷） */
+  .chimney::before {
+    content: "";
+    position: absolute;
+    top: -10px; left: -4px; right: -4px;
+    height: 14px;
+    background: #2d1810;
+    border: 4px solid #000;
+    box-shadow: inset 0 0 0 3px #1a0e08;
+  }
+  /* 砖块纹理 */
+  .chimney::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, transparent 49%, rgba(0,0,0,0.25) 49% 51%, transparent 51%),
+      linear-gradient(90deg, transparent 49%, rgba(0,0,0,0.25) 49% 51%, transparent 51%);
+    background-size: 100% 16px, 32px 100%;
+    background-position: 0 4px, 16px 0;
+    pointer-events: none;
+  }
+  .chimney-tall { height: 150px; }
+  .chimney-mid  { height: 110px; }
+  .chimney-low  { height: 75px;  }
+
+  /* 煤炭精灵容器（默认藏在烟囱内部，被烟囱遮挡） */
+  .sprite-slot {
+    --chimney-h: 150px;
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 92px;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .chimney-wrap[data-h="150"] .sprite-slot { --chimney-h: 150px; }
+  .chimney-wrap[data-h="110"] .sprite-slot { --chimney-h: 110px; }
+  .chimney-wrap[data-h="75"]  .sprite-slot { --chimney-h: 75px;  }
+  .stage-research.shake .sprite-slot {
+    animation: spritePop 1s cubic-bezier(.18,.89,.32,1.28) forwards;
+  }
+  .stage-research.shake #sprite1 { animation-delay: 0.1s; }
+  .stage-research.shake #sprite2 { animation-delay: 0.3s; }
+  .stage-research.shake #sprite3 { animation-delay: 0.5s; }
+  @keyframes spritePop {
+    0%   { opacity: 0; transform: translateX(-50%) translateY(10px) scale(0.5); }
+    30%  { opacity: 1; transform: translateX(-50%) translateY(calc(var(--chimney-h) * -1 - 30px)) scale(1.12); }
+    50%  { transform: translateX(-50%) translateY(calc(var(--chimney-h) * -1 - 12px)) scale(0.97); }
+    70%  { transform: translateX(-50%) translateY(calc(var(--chimney-h) * -1 - 22px)) scale(1.03); }
+    100% { opacity: 1; transform: translateX(-50%) translateY(calc(var(--chimney-h) * -1 - 20px)) scale(1); }
+  }
+
+  /* 煤炭精灵本体（黑色圆球，简笔画眼睛） */
+  .sprite {
+    position: relative;
+    width: 56px;
+    margin: 0 auto;
+  }
+  .sprite-body {
+    width: 56px; height: 48px;
+    background: #1a1a1a;
+    border: 3px solid #000;
+    border-radius: 50% 50% 45% 45% / 60% 60% 40% 40%;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.3);
+    position: relative;
+  }
+  /* 高光 */
+  .sprite-body::before {
+    content: "";
+    position: absolute;
+    top: 8px; left: 12px;
+    width: 10px; height: 6px;
+    background: #4a4a4a;
+    border-radius: 50%;
+  }
+  /* 眼睛（简笔画，两个白圆+黑点） */
+  .sprite-eyes {
+    position: absolute;
+    top: 16px; left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    z-index: 2;
+  }
+  .sprite-eyes span {
+    width: 10px; height: 10px;
+    background: #fff;
+    border: 2px solid #000;
+    border-radius: 50%;
+    position: relative;
+  }
+  .sprite-eyes span::after {
+    content: "";
+    position: absolute;
+    top: 2px; left: 3px;
+    width: 4px; height: 4px;
+    background: #000;
+    border-radius: 50%;
+  }
+  /* 小手臂 */
+  .sprite-arms {
+    position: absolute;
+    top: 30px; left: 50%;
+    transform: translateX(-50%);
+    width: 70px; height: 8px;
+    pointer-events: none;
+  }
+  .sprite-arms::before,
+  .sprite-arms::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    width: 8px; height: 14px;
+    background: #1a1a1a;
+    border: 2px solid #000;
+    border-radius: 4px;
+  }
+  .sprite-arms::before { left: 0; transform: rotate(-15deg); }
+  .sprite-arms::after  { right: 0; transform: rotate(15deg); }
+
+  /* 牌子（绝对定位在精灵上方，宽度突破本体限制） */
+  .sprite-board {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    min-width: 112px;
+    width: max-content;
+    padding: 5px 10px;
+    background: var(--frame-white);
+    color: #000;
+    border: 3px solid #000;
+    box-shadow: 2px 2px 0 var(--frame-red);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-align: center;
+    white-space: nowrap;
+    box-sizing: border-box;
+  }
+
+  /* 烟囱被敲击时的抖动 */
+  @keyframes chimneyShake {
+    0%, 100% { transform: translateY(0); }
+    25%  { transform: translateY(-3px) rotate(-1deg); }
+    50%  { transform: translateY(2px)  rotate(1deg); }
+    75%  { transform: translateY(-2px) rotate(-0.5deg); }
+  }
+
   /* ==================== 响应式 ==================== */
   @media (max-width: 600px) {
     .box { width: 64px; height: 64px; }
     .box::before { font-size: 32px; }
     .mario { width: 52px; height: 70px; }
     .mario-wrap { height: 84px; }
-    .coin-disc { width: 46px; height: 46px; font-size: 18px; }
+    .coin-disc { width: 46px; height: 46px; }
+    .coin-disc::before { width: 14px; height: 14px; }
+    .coin-disc::after { width: 4px; height: 4px; }
     .coin-label { font-size: 10px; padding: 3px 6px; }
     .coins-row { gap: 8px; min-height: 88px; }
     header { padding: 20px 16px 12px; }
     .intro-card::after { left: 28px; }
     .contact-row { padding: 12px; gap: 10px; }
     .copy-btn { padding: 8px 12px; font-size: 11px; }
+    .chimneys-row { gap: 16px; padding: 24px 8px 0; min-height: 240px; }
+    .chimney-wrap { width: 78px; }
+    .chimney { width: 52px; }
+    .chimney-tall { height: 130px; }
+    .chimney-mid  { height: 95px;  }
+    .chimney-low  { height: 65px;  }
+    .chimney-wrap:nth-child(1) .sprite-slot { --chimney-h: 130px; }
+    .chimney-wrap:nth-child(2) .sprite-slot { --chimney-h: 95px;  }
+    .chimney-wrap:nth-child(3) .sprite-slot { --chimney-h: 65px;  }
+    .sprite-slot { width: 78px; bottom: 6px; }
+    .sprite { width: 48px; }
+    .sprite-body { width: 48px; height: 40px; }
+    .sprite-eyes { top: 12px; }
+    .sprite-arms { top: 24px; width: 60px; }
+    .sprite-board { font-size: 9px; min-width: 92px; padding: 4px 6px; letter-spacing: 0; }
   }
   @media (max-width: 380px) {
     .coin-label { font-size: 9px; letter-spacing: 0; }
@@ -568,8 +815,8 @@
 <body>
   <header>
     <div class="brand">
-      <div class="avatar">白</div>
-      <h1>白夜归和</h1>
+      <div class="avatar">你好，我是</div>
+      <h1>白夜</h1>
     </div>
     <button class="theme-btn" id="themeBtn">🌙 夜间模式</button>
   </header>
@@ -579,8 +826,61 @@
     <section class="intro-card pixel-frame">
       <h2>About Me</h2>
       <p class="intro-text">
-        人类学小白兼重度游戏爱好者，习惯在旅行中观察社会的多样面貌，同时也喜欢体验各种类型的单机、联机游戏，在现实和虚拟生活中探索更多生活的可能性。
+        人类学小白，游戏爱好者。爱旅行、爱观察，也爱在虚拟世界探索生活的可能。
       </p>
+    </section>
+
+    <!-- 研究方向模块（烟囱 + 煤炭精灵） -->
+    <section class="research-module pixel-frame">
+      <h2>Research</h2>
+      <p class="hint">三座烟囱里藏着三个研究方向，敲一敲它们就蹦出来</p>
+
+      <div class="stage stage-research" id="researchStage">
+        <div class="cloud cloud-1"></div>
+        <div class="cloud cloud-2"></div>
+
+        <!-- 三座高度递减的烟囱（精灵与烟囱同级，被烟囱遮挡） -->
+        <div class="chimneys-row">
+          <div class="chimney-wrap" data-h="150">
+            <div class="sprite-slot" id="sprite1">
+              <div class="sprite">
+                <div class="sprite-body"></div>
+                <div class="sprite-eyes"><span></span><span></span></div>
+                <div class="sprite-arms"></div>
+                <div class="sprite-board">数字人类学</div>
+              </div>
+            </div>
+            <div class="chimney chimney-tall"></div>
+          </div>
+          <div class="chimney-wrap" data-h="110">
+            <div class="sprite-slot" id="sprite2">
+              <div class="sprite">
+                <div class="sprite-body"></div>
+                <div class="sprite-eyes"><span></span><span></span></div>
+                <div class="sprite-arms"></div>
+                <div class="sprite-board">游戏社会学</div>
+              </div>
+            </div>
+            <div class="chimney chimney-mid"></div>
+          </div>
+          <div class="chimney-wrap" data-h="75">
+            <div class="sprite-slot" id="sprite3">
+              <div class="sprite">
+                <div class="sprite-body"></div>
+                <div class="sprite-eyes"><span></span><span></span></div>
+                <div class="sprite-arms"></div>
+                <div class="sprite-board">城市漫游学</div>
+              </div>
+            </div>
+            <div class="chimney chimney-low"></div>
+          </div>
+        </div>
+
+        <!-- 地面 -->
+        <div class="ground"></div>
+      </div>
+
+      <button class="jump-btn" id="researchBtn">点击查看我的研究方向</button>
     </section>
 
     <!-- 马里奥顶箱子互动 -->
@@ -592,18 +892,18 @@
         <div class="cloud cloud-1"></div>
         <div class="cloud cloud-2"></div>
 
-        <!-- 撞击后出现的金币 -->
+        <!-- 撞击后出现的金币（统一像素金币图样） -->
         <div class="coins-row">
           <div class="coin">
-            <div class="coin-disc">旅</div>
+            <div class="coin-disc"></div>
             <div class="coin-label">兴趣一：旅行</div>
           </div>
           <div class="coin">
-            <div class="coin-disc">游</div>
+            <div class="coin-disc"></div>
             <div class="coin-label">兴趣二：游戏</div>
           </div>
           <div class="coin">
-            <div class="coin-disc">摄</div>
+            <div class="coin-disc"></div>
             <div class="coin-label">兴趣三：摄影</div>
           </div>
         </div>
@@ -673,7 +973,7 @@
   </main>
 
   <footer>
-    © BAI YE GUI HE · PRESS START
+    © BAI YE · PRESS START
   </footer>
 
 <script>
@@ -818,6 +1118,51 @@
       ok = fallbackCopy(email);
     }
     showTip(ok, ok ? '✓ 已复制到剪贴板：' + email : '✗ 复制失败，请手动选择邮箱复制');
+  });
+
+  /* ==================== 研究方向烟囱互动 ==================== */
+  const researchStage = document.getElementById('researchStage');
+  const researchBtn   = document.getElementById('researchBtn');
+  const sprites       = researchStage.querySelectorAll('.sprite-slot');
+  let researchBusy = false;
+
+  function resetSprites() {
+    sprites.forEach(s => {
+      s.style.animation = 'none';
+      void s.offsetWidth;
+      s.style.animation = '';
+    });
+    researchStage.classList.remove('shake');
+  }
+
+  researchBtn.addEventListener('click', () => {
+    if (researchBusy) return;
+    researchBusy = true;
+    researchBtn.disabled = true;
+
+    resetSprites();
+    void researchStage.offsetWidth;
+    researchStage.classList.add('shake');
+
+    // 每座烟囱轻微抖动一下
+    researchStage.querySelectorAll('.chimney').forEach((ch, i) => {
+      ch.style.animation = 'none';
+      void ch.offsetWidth;
+      ch.style.animation = `chimneyShake 0.4s ease ${0.05 + i * 0.18}s`;
+    });
+
+    window.setTimeout(() => {
+      // 不移除 shake 类：animation 的 forwards 保持精灵在最终可见状态
+      researchBusy = false;
+      researchBtn.disabled = false;
+    }, 1500);
+  });
+
+  researchBtn.addEventListener('keydown', (e) => {
+    if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      researchBtn.click();
+    }
   });
 </script>
 </body>
