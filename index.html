@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="day">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>白夜归和 · 个人名片</title>
+<style>
+  /* ==================== 主题变量 ==================== */
+  :root {
+    /* 复古街机 RPG 配色 */
+    --sky: #5c94fc;              /* 天蓝主背景 */
+    --sky-2: #87CEEB;
+    --card: #ffffff;
+    --card-ink: #1a1a2e;         /* 对话框文字 */
+    --ink-soft: #4a4a6a;
+    --frame-red: #e52521;        /* 红白像素边框 - 红 */
+    --frame-white: #ffffff;      /* 红白像素边框 - 白 */
+    --accent: #0ea5e9;
+    --accent-dark: #0369a1;
+    --gold: #fcd34d;
+    --gold-dark: #b45309;
+    --ground: #4caf50;
+    --ground-dark: #2e7d32;
+    --block: #f59e0b;
+    --block-dark: #92400e;
+    --mario-red: #e52521;
+    --mario-blue: #1e40af;
+    --mario-skin: #ffcaa4;
+    --mario-brown: #7c2d12;
+    --coin: #fcd34d;
+    --coin-dark: #b45309;
+    --cloud: #ffffff;
+    --shadow-hard: rgba(0,0,0,0.35);
+  }
+  [data-theme="night"] {
+    --sky: #0b1026;
+    --sky-2: #1e3a8a;
+    --card: #1a1a2e;
+    --card-ink: #f5f5fa;
+    --ink-soft: #b8b8d4;
+    --frame-red: #ff5252;
+    --frame-white: #f5f5fa;
+    --accent: #38bdf8;
+    --accent-dark: #7dd3fc;
+    --cloud: #cbd5e1;
+    --shadow-hard: rgba(0,0,0,0.6);
+  }
+
+  /* ==================== 基础重置 ==================== */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; overflow-x: hidden; }
+  body {
+    /* 系统等宽字体（不使用任何外部字体） */
+    font-family: "Consolas", "Courier New", "SF Mono", "Menlo", monospace;
+    background: var(--sky);
+    color: var(--card-ink);
+    min-height: 100vh;
+    line-height: 1.7;
+    overflow-x: hidden;
+    transition: background 0.4s ease, color 0.3s ease;
+    /* 像素网格底纹，增强游戏感 */
+    background-image:
+      linear-gradient(rgba(255,255,255,0.06) 2px, transparent 2px),
+      linear-gradient(90deg, rgba(255,255,255,0.06) 2px, transparent 2px);
+    background-size: 24px 24px;
+    image-rendering: pixelated;
+  }
+  ::selection { background: var(--frame-red); color: #fff; }
+
+  /* ==================== 红白像素边框（核心视觉） ==================== */
+  /* 用多层 box-shadow 模拟像素阶梯：白-红-白 三层 */
+  .pixel-frame {
+    background: var(--card);
+    border: 4px solid var(--frame-white);
+    box-shadow:
+      0 0 0 4px var(--frame-red),
+      0 0 0 8px var(--frame-white),
+      0 8px 0 4px var(--shadow-hard);
+    transition: background 0.3s ease, box-shadow 0.3s ease;
+  }
+  [data-theme="night"] .pixel-frame {
+    box-shadow:
+      0 0 0 4px var(--frame-red),
+      0 0 0 8px var(--frame-white),
+      0 8px 0 4px var(--shadow-hard);
+  }
+
+  /* ==================== 头部 ==================== */
+  header {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 28px clamp(16px, 5vw, 32px) 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .avatar {
+    width: 48px; height: 48px;
+    background: var(--mario-red);
+    border: 3px solid #000;
+    display: grid; place-items: center;
+    color: #fff; font-weight: 800;
+    font-size: 20px;
+    box-shadow: 3px 3px 0 #000;
+    image-rendering: pixelated;
+  }
+  .brand h1 {
+    font-size: clamp(22px, 4.5vw, 32px);
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #fff;
+    /* 像素硬阴影：白底红影黑影三层 */
+    text-shadow:
+      2px 0 0 var(--frame-red),
+      -2px 0 0 var(--frame-red),
+      0 2px 0 var(--frame-red),
+      0 -2px 0 var(--frame-red),
+      4px 4px 0 #000;
+  }
+  [data-theme="night"] .brand h1 {
+    text-shadow:
+      2px 0 0 var(--frame-red),
+      -2px 0 0 var(--frame-red),
+      0 2px 0 var(--frame-red),
+      0 -2px 0 var(--frame-red),
+      4px 4px 0 #000;
+  }
+
+  /* 街机按钮风格切换键 */
+  /* 日间模式：深底白字，强对比，且暗示点击进入夜间 */
+  .theme-btn {
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 12px 18px;
+    background: #1a1a2e;
+    color: #ffffff;
+    border: 3px solid #000;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 var(--frame-red), 4px 4px 0 4px #000;
+    transition: transform 0.06s ease, box-shadow 0.06s ease, background 0.3s ease, color 0.3s ease;
+    white-space: nowrap;
+  }
+  /* 夜间模式：金底深字，强对比，且暗示点击进入日间 */
+  [data-theme="night"] .theme-btn {
+    background: #fcd34d;
+    color: #1a1a2e;
+  }
+  .theme-btn:hover { filter: brightness(1.12); }
+  .theme-btn:active {
+    transform: translate(4px, 4px);
+    box-shadow: 0 0 0 var(--frame-red), 0 0 0 0 #000;
+  }
+
+  /* ==================== 主区域 ==================== */
+  main {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 8px clamp(16px, 5vw, 32px) 40px;
+  }
+
+  /* ==================== 介绍卡（RPG 对话框） ==================== */
+  .intro-card {
+    padding: clamp(20px, 4vw, 28px);
+    border-radius: 0;          /* 像素风用直角 */
+    position: relative;
+  }
+  /* 对话框尖角（指向下方） */
+  .intro-card::after {
+    content: "";
+    position: absolute;
+    bottom: -14px;
+    left: 40px;
+    width: 0; height: 0;
+    border-left: 14px solid transparent;
+    border-right: 14px solid transparent;
+    border-top: 14px solid var(--frame-white);
+    filter: drop-shadow(0 6px 0 var(--shadow-hard));
+  }
+  .intro-card h2 {
+    font-size: 13px;
+    letter-spacing: 3px;
+    color: var(--frame-red);
+    margin-bottom: 14px;
+    text-transform: uppercase;
+    font-weight: 800;
+  }
+  .intro-card h2::before {
+    content: "▶ ";
+    color: var(--accent-dark);
+  }
+  .intro-text {
+    font-size: clamp(14px, 2.2vw, 16px);
+    color: var(--ink-soft);
+    line-height: 1.8;
+  }
+  [data-theme="night"] .intro-text { color: var(--ink-soft); }
+
+  /* ==================== 马里奥互动模块 ==================== */
+  .game-module {
+    margin-top: 36px;
+    padding: clamp(16px, 4vw, 24px);
+    border-radius: 0;
+  }
+  .game-module h2 {
+    font-size: 13px;
+    letter-spacing: 3px;
+    color: var(--frame-red);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    font-weight: 800;
+  }
+  .game-module h2::before {
+    content: "◆ ";
+    color: var(--accent-dark);
+  }
+  .game-module .hint {
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-bottom: 18px;
+    letter-spacing: 1px;
+  }
+
+  /* 舞台（天空场景） */
+  .stage {
+    position: relative;
+    background: linear-gradient(180deg, var(--sky-2) 0%, #b3e5fc 100%);
+    border: 4px solid #000;
+    box-shadow: inset 0 0 0 4px var(--frame-white), 0 6px 0 var(--shadow-hard);
+    padding: 18px 12px 0;
+    overflow: hidden;
+    transition: background 0.3s ease;
+  }
+  [data-theme="night"] .stage {
+    background: linear-gradient(180deg, #0f172a 0%, #1e3a8a 100%);
+  }
+
+  /* 像素云朵 */
+  .cloud {
+    position: absolute;
+    background: var(--cloud);
+    box-shadow:
+      8px 0 0 var(--cloud), 16px 0 0 var(--cloud),
+      -8px 0 0 var(--cloud), 0 -8px 0 var(--cloud),
+      8px -8px 0 var(--cloud);
+    opacity: 0.9;
+    animation: drift 18s linear infinite;
+  }
+  .cloud-1 { width: 24px; height: 12px; top: 14px; left: 8%; }
+  .cloud-2 { width: 20px; height: 10px; top: 30px; right: 12%; animation-duration: 24s; animation-direction: reverse; }
+  @keyframes drift {
+    0% { transform: translateX(-20px); }
+    50% { transform: translateX(20px); }
+    100% { transform: translateX(-20px); }
+  }
+
+  /* 金币行 */
+  .coins-row {
+    min-height: 96px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: clamp(10px, 3vw, 28px);
+    flex-wrap: wrap;
+    padding: 6px 4px;
+  }
+  .coin {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    opacity: 0;
+    transform: translateY(70px) scale(0.2);
+  }
+  .stage.hit .coin {
+    animation: coinPop 0.65s cubic-bezier(.18,.89,.32,1.28) forwards;
+  }
+  .stage.hit .coin:nth-child(1) { animation-delay: 0.05s; }
+  .stage.hit .coin:nth-child(2) { animation-delay: 0.2s; }
+  .stage.hit .coin:nth-child(3) { animation-delay: 0.35s; }
+  @keyframes coinPop {
+    0%   { opacity: 0; transform: translateY(70px) scale(0.2) rotate(-30deg); }
+    55%  { opacity: 1; transform: translateY(-10px) scale(1.18) rotate(8deg); }
+    75%  { transform: translateY(4px) scale(0.95) rotate(-3deg); }
+    100% { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+  }
+
+  /* 金币本体（像素感） */
+  .coin-disc {
+    width: 54px; height: 54px;
+    background: var(--gold);
+    border: 3px solid #000;
+    box-shadow: inset 0 0 0 3px #fff6c0, 0 4px 0 var(--gold-dark);
+    display: grid; place-items: center;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--gold-dark);
+    text-shadow: 1px 1px 0 #fff6c0;
+    image-rendering: pixelated;
+  }
+  .coin-label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 4px 8px;
+    background: var(--frame-white);
+    color: #000;
+    border: 2px solid #000;
+    white-space: nowrap;
+  }
+
+  /* 问号箱子 */
+  .box {
+    width: 72px; height: 72px;
+    margin: 4px auto 0;
+    background: var(--block);
+    border: 4px solid #000;
+    box-shadow: inset 0 0 0 3px var(--gold), 0 5px 0 var(--block-dark);
+    position: relative;
+    display: grid; place-items: center;
+    transition: transform 0.08s ease;
+  }
+  .box::before {
+    content: "?";
+    font-size: 38px;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 3px 3px 0 var(--block-dark);
+  }
+  .box::after {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    background:
+      radial-gradient(circle 3px at 0 0, #fff 70%, transparent 71%),
+      radial-gradient(circle 3px at 100% 0, #fff 70%, transparent 71%),
+      radial-gradient(circle 3px at 0 100%, #fff 70%, transparent 71%),
+      radial-gradient(circle 3px at 100% 100%, #fff 70%, transparent 71%);
+    pointer-events: none;
+  }
+  .box.bump { animation: boxBump 0.28s ease; }
+  @keyframes boxBump {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+  .box.empty {
+    background: #6b7280;
+    box-shadow: inset 0 0 0 3px #9ca3af, 0 5px 0 #374151;
+  }
+  .box.empty::before { content: ""; }
+
+  /* 马里奥 */
+  .mario-wrap {
+    display: flex;
+    justify-content: center;
+    margin-top: 2px;
+    height: 96px;
+    position: relative;
+  }
+  .mario {
+    width: 60px;
+    height: 80px;
+    transform-origin: bottom center;
+    will-change: transform;
+  }
+  .mario.jumping { animation: marioJump 0.75s cubic-bezier(.3,.6,.5,1); }
+  @keyframes marioJump {
+    0%   { transform: translateY(0) scaleY(1); }
+    12%  { transform: translateY(2px) scaleY(0.92); }
+    45%  { transform: translateY(-92px) scaleY(1.05); }
+    55%  { transform: translateY(-92px) scaleY(1.05); }
+    88%  { transform: translateY(2px) scaleY(0.92); }
+    100% { transform: translateY(0) scaleY(1); }
+  }
+  .mario-svg { width: 100%; height: 100%; image-rendering: pixelated; display: block; }
+
+  /* 地面（像素草地） */
+  .ground {
+    height: 22px;
+    margin: 0 -12px;
+    background: repeating-linear-gradient(90deg, var(--ground) 0 24px, var(--ground-dark) 24px 48px);
+    border-top: 3px solid #000;
+    image-rendering: pixelated;
+    position: relative;
+  }
+  .ground::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle 2px at 6px 6px, var(--ground-dark) 70%, transparent 71%),
+      radial-gradient(circle 2px at 30px 14px, var(--ground-dark) 70%, transparent 71%),
+      radial-gradient(circle 2px at 54px 6px, var(--ground-dark) 70%, transparent 71%);
+    opacity: 0.6;
+  }
+
+  /* 街机触发按钮 */
+  .jump-btn {
+    display: block;
+    margin: 24px auto 4px;
+    font-family: inherit;
+    font-size: clamp(13px, 2.4vw, 15px);
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 14px 24px;
+    background: var(--mario-red);
+    color: #fff;
+    border: 4px solid #000;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 #000, inset 0 0 0 3px #fff;
+    transition: transform 0.06s ease, box-shadow 0.06s ease;
+  }
+  .jump-btn:hover { filter: brightness(1.1); }
+  .jump-btn:active {
+    transform: translate(4px, 4px);
+    box-shadow: 0 0 0 #000, inset 0 0 0 3px #fff;
+  }
+  .jump-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* ==================== 页脚 ==================== */
+  footer {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 24px clamp(16px, 5vw, 32px) 40px;
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: #fff;
+    text-shadow: 2px 2px 0 var(--frame-red), 3px 3px 0 #000;
+  }
+  [data-theme="night"] footer { color: var(--ink-soft); text-shadow: 2px 2px 0 var(--frame-red); }
+
+  /* ==================== 联络方式模块 ==================== */
+  .contact-module {
+    margin-top: 36px;
+    padding: clamp(16px, 4vw, 24px);
+    border-radius: 0;
+  }
+  .contact-module h2 {
+    font-size: 13px;
+    letter-spacing: 3px;
+    color: var(--frame-red);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    font-weight: 800;
+  }
+  .contact-module h2::before {
+    content: "✉ ";
+    color: var(--accent-dark);
+  }
+  .contact-module .hint {
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-bottom: 18px;
+    letter-spacing: 1px;
+  }
+
+  .contact-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 14px 16px;
+    background: var(--sky-2);
+    border: 3px solid #000;
+    box-shadow: inset 0 0 0 3px var(--frame-white);
+  }
+  [data-theme="night"] .contact-row {
+    background: #0f172a;
+  }
+  .email-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: #fff;
+    background: var(--frame-red);
+    padding: 4px 8px;
+    border: 2px solid #000;
+    font-weight: 800;
+  }
+  .email-value {
+    flex: 1;
+    min-width: 0;
+    font-size: clamp(14px, 3vw, 18px);
+    font-weight: 800;
+    color: var(--card-ink);
+    letter-spacing: 1px;
+    word-break: break-all;
+  }
+  [data-theme="night"] .email-value {
+    color: var(--gold);
+  }
+
+  /* 复制按钮（街机风） */
+  .copy-btn {
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 10px 14px;
+    background: var(--mario-blue);
+    color: #fff;
+    border: 3px solid #000;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 #000;
+    transition: transform 0.06s ease, box-shadow 0.06s ease, background 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .copy-btn:hover { filter: brightness(1.15); }
+  .copy-btn:active {
+    transform: translate(3px, 3px);
+    box-shadow: 0 0 0 #000;
+  }
+  .copy-btn.copied {
+    background: var(--ground);
+  }
+  .copy-icon {
+    font-size: 14px;
+  }
+
+  /* 复制成功提示 */
+  .copy-tip {
+    margin-top: 10px;
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: var(--ground-dark);
+    min-height: 16px;
+    font-weight: 800;
+  }
+  [data-theme="night"] .copy-tip {
+    color: var(--ground);
+  }
+
+  /* ==================== 响应式 ==================== */
+  @media (max-width: 600px) {
+    .box { width: 64px; height: 64px; }
+    .box::before { font-size: 32px; }
+    .mario { width: 52px; height: 70px; }
+    .mario-wrap { height: 84px; }
+    .coin-disc { width: 46px; height: 46px; font-size: 18px; }
+    .coin-label { font-size: 10px; padding: 3px 6px; }
+    .coins-row { gap: 8px; min-height: 88px; }
+    header { padding: 20px 16px 12px; }
+    .intro-card::after { left: 28px; }
+    .contact-row { padding: 12px; gap: 10px; }
+    .copy-btn { padding: 8px 12px; font-size: 11px; }
+  }
+  @media (max-width: 380px) {
+    .coin-label { font-size: 9px; letter-spacing: 0; }
+    .theme-btn { font-size: 11px; padding: 10px 12px; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="avatar">白</div>
+      <h1>白夜归和</h1>
+    </div>
+    <button class="theme-btn" id="themeBtn">🌙 夜间模式</button>
+  </header>
+
+  <main>
+    <!-- 介绍卡（RPG 对话框风格，已移除兴趣标签） -->
+    <section class="intro-card pixel-frame">
+      <h2>About Me</h2>
+      <p class="intro-text">
+        人类学小白兼重度游戏爱好者，习惯在旅行中观察社会的多样面貌，同时也喜欢体验各种类型的单机、联机游戏，在现实和虚拟生活中探索更多生活的可能性。
+      </p>
+    </section>
+
+    <!-- 马里奥顶箱子互动 -->
+    <section class="game-module pixel-frame">
+      <h2>Interests Box</h2>
+      <p class="hint">像马里奥一样顶开箱子，看看兴趣金币会蹦出什么</p>
+
+      <div class="stage" id="stage">
+        <div class="cloud cloud-1"></div>
+        <div class="cloud cloud-2"></div>
+
+        <!-- 撞击后出现的金币 -->
+        <div class="coins-row">
+          <div class="coin">
+            <div class="coin-disc">旅</div>
+            <div class="coin-label">兴趣一：旅行</div>
+          </div>
+          <div class="coin">
+            <div class="coin-disc">游</div>
+            <div class="coin-label">兴趣二：游戏</div>
+          </div>
+          <div class="coin">
+            <div class="coin-disc">摄</div>
+            <div class="coin-label">兴趣三：摄影</div>
+          </div>
+        </div>
+
+        <!-- 问号箱子 -->
+        <div class="box" id="box"></div>
+
+        <!-- 马里奥 -->
+        <div class="mario-wrap">
+          <div class="mario" id="mario" aria-label="马里奥">
+            <svg class="mario-svg" viewBox="0 0 12 16" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+              <!-- 帽子 -->
+              <rect x="3" y="0" width="6" height="1" fill="#e52521"/>
+              <rect x="2" y="1" width="8" height="1" fill="#e52521"/>
+              <rect x="2" y="2" width="3" height="1" fill="#7c2d12"/>
+              <rect x="5" y="2" width="5" height="1" fill="#e52521"/>
+              <!-- 脸 -->
+              <rect x="2" y="3" width="1" height="3" fill="#7c2d12"/>
+              <rect x="3" y="3" width="6" height="1" fill="#ffcaa4"/>
+              <rect x="9" y="3" width="1" height="3" fill="#7c2d12"/>
+              <rect x="3" y="4" width="6" height="2" fill="#ffcaa4"/>
+              <rect x="6" y="4" width="1" height="1" fill="#1e293b"/>
+              <!-- 胡子 -->
+              <rect x="3" y="6" width="6" height="1" fill="#7c2d12"/>
+              <rect x="5" y="6" width="2" height="1" fill="#ffcaa4"/>
+              <!-- 衬衫/手臂 -->
+              <rect x="2" y="7" width="1" height="2" fill="#e52521"/>
+              <rect x="9" y="7" width="1" height="2" fill="#e52521"/>
+              <rect x="3" y="7" width="6" height="1" fill="#e52521"/>
+              <!-- 背带裤 -->
+              <rect x="3" y="8" width="6" height="1" fill="#1e40af"/>
+              <rect x="4" y="9" width="4" height="1" fill="#1e40af"/>
+              <rect x="5" y="9" width="1" height="1" fill="#fcd34d"/>
+              <rect x="6" y="9" width="1" height="1" fill="#fcd34d"/>
+              <rect x="4" y="10" width="4" height="1" fill="#1e40af"/>
+              <!-- 腿 -->
+              <rect x="3" y="11" width="2" height="1" fill="#1e40af"/>
+              <rect x="7" y="11" width="2" height="1" fill="#1e40af"/>
+              <!-- 鞋 -->
+              <rect x="2" y="12" width="3" height="2" fill="#7c2d12"/>
+              <rect x="7" y="12" width="3" height="2" fill="#7c2d12"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 地面 -->
+        <div class="ground"></div>
+      </div>
+
+      <button class="jump-btn" id="jumpBtn">点击此处了解我的兴趣</button>
+    </section>
+
+    <!-- 联络方式模块 -->
+    <section class="contact-module pixel-frame">
+      <h2>Contact</h2>
+      <p class="hint">欢迎来信，一起交流旅行见闻、游戏心得或合作邀约</p>
+      <div class="contact-row">
+        <span class="email-label">EMAIL</span>
+        <span class="email-value" id="emailValue">hello@example.com</span>
+        <button class="copy-btn" id="copyBtn" type="button">
+          <span class="copy-icon" aria-hidden="true">⧉</span>
+          <span class="copy-text">复制邮箱</span>
+        </button>
+      </div>
+      <p class="copy-tip" id="copyTip" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <footer>
+    © BAI YE GUI HE · PRESS START
+  </footer>
+
+<script>
+  /* ==================== 日夜模式切换 ==================== */
+  const themeBtn = document.getElementById('themeBtn');
+  const root = document.documentElement;
+
+  function applyTheme(theme) {
+    root.setAttribute('data-theme', theme);
+    themeBtn.textContent = theme === 'night' ? '☀ 日间模式' : '🌙 夜间模式';
+    try { localStorage.setItem('card-theme', theme); } catch (e) {}
+  }
+
+  let saved = null;
+  try { saved = localStorage.getItem('card-theme'); } catch (e) {}
+  if (saved === 'night' || saved === 'day') applyTheme(saved);
+
+  themeBtn.addEventListener('click', () => {
+    const current = root.getAttribute('data-theme');
+    applyTheme(current === 'night' ? 'day' : 'night');
+  });
+
+  /* ==================== 马里奥顶箱子互动 ==================== */
+  const stage  = document.getElementById('stage');
+  const box    = document.getElementById('box');
+  const mario  = document.getElementById('mario');
+  const jumpBtn= document.getElementById('jumpBtn');
+  const coins  = stage.querySelectorAll('.coin');
+
+  let busy = false;
+  let hitOnce = false;
+
+  function resetCoins() {
+    coins.forEach(c => {
+      c.style.animation = 'none';
+      void c.offsetWidth;
+      c.style.animation = '';
+    });
+    stage.classList.remove('hit');
+  }
+
+  jumpBtn.addEventListener('click', () => {
+    if (busy) return;
+    busy = true;
+    jumpBtn.disabled = true;
+
+    resetCoins();
+    void stage.offsetWidth;
+
+    mario.classList.remove('jumping');
+    void mario.offsetWidth;
+    mario.classList.add('jumping');
+
+    window.setTimeout(() => {
+      box.classList.remove('bump');
+      void box.offsetWidth;
+      box.classList.add('bump');
+    }, 320);
+
+    window.setTimeout(() => {
+      stage.classList.add('hit');
+    }, 360);
+
+    window.setTimeout(() => {
+      if (!hitOnce) {
+        box.classList.add('empty');
+        hitOnce = true;
+      }
+    }, 420);
+
+    window.setTimeout(() => {
+      mario.classList.remove('jumping');
+      box.classList.remove('bump');
+      busy = false;
+      jumpBtn.disabled = false;
+    }, 800);
+  });
+
+  jumpBtn.addEventListener('keydown', (e) => {
+    if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      jumpBtn.click();
+    }
+  });
+
+  /* ==================== 复制邮箱到剪贴板 ==================== */
+  const copyBtn   = document.getElementById('copyBtn');
+  const emailValue= document.getElementById('emailValue');
+  const copyTip   = document.getElementById('copyTip');
+  const email     = emailValue.textContent.trim();
+  let tipTimer = null;
+
+  function showTip(ok, msg) {
+    clearTimeout(tipTimer);
+    copyTip.textContent = msg;
+    copyTip.style.color = ok ? '' : 'var(--mario-red)';
+    // 按钮短暂变绿 + 文案改为"已复制"
+    if (ok) {
+      copyBtn.classList.add('copied');
+      copyBtn.querySelector('.copy-text').textContent = '已复制';
+    } else {
+      copyBtn.classList.remove('copied');
+      copyBtn.querySelector('.copy-text').textContent = '复制邮箱';
+    }
+    tipTimer = setTimeout(() => {
+      copyTip.textContent = '';
+      copyBtn.classList.remove('copied');
+      copyBtn.querySelector('.copy-text').textContent = '复制邮箱';
+    }, 2000);
+  }
+
+  // 降级方案：用临时 textarea + execCommand（兼容 file:// 与旧浏览器）
+  function fallbackCopy(text) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-9999px';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  copyBtn.addEventListener('click', async () => {
+    let ok = false;
+    // 优先用现代 Clipboard API
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(email);
+        ok = true;
+      } catch (e) {
+        ok = fallbackCopy(email);
+      }
+    } else {
+      ok = fallbackCopy(email);
+    }
+    showTip(ok, ok ? '✓ 已复制到剪贴板：' + email : '✗ 复制失败，请手动选择邮箱复制');
+  });
+</script>
+</body>
+</html>
